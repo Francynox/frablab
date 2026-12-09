@@ -3,25 +3,20 @@ on:
   schedule:
     - cron: 13 22 */2 * *
   workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  cancel-in-progress: false
+  group: ${{ github.workflow }}
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Generate GitHub App Token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
-        id: generate-token
-        with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
       - name: Setup Nix
         uses: $/.github/actions/setup-nix
       - name: Update flake.lock
@@ -35,6 +30,15 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No updates found."
           fi
+      - name: Generate GitHub App Token
+        if: steps.update.outputs.changed == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        id: generate-token
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Create Pull Request
         if: steps.update.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
