@@ -54,7 +54,7 @@ def main():
         # --- Check Content ---
         try:
             content = filepath.read_text()
-        except Exception as e:
+        except (OSError, UnicodeDecodeError) as e:
             print(f"\n{rel_path}:")
             print(f"  ✗ Error reading file: {e}")
             total_violations += 1
@@ -86,13 +86,14 @@ def main():
                     f"Option: found 'options.frablab.{found}', expected prefix 'options.frablab.{exp_opt}'"
                 )
 
-        if not MODULE_RE.search(content):
-            if not PERSYSTEM_RE.search(content) and not FLAKE_PASSTHROUGH_RE.search(
-                content
-            ):
-                file_violations.append(
-                    f"Outputs: no 'flake.nixosModules.{exp_mod}' and no perSystem/flake outputs"
-                )
+        if (
+            not MODULE_RE.search(content)
+            and not PERSYSTEM_RE.search(content)
+            and not FLAKE_PASSTHROUGH_RE.search(content)
+        ):
+            file_violations.append(
+                f"Outputs: no 'flake.nixosModules.{exp_mod}' and no perSystem/flake outputs"
+            )
 
         # --- Print Results for File ---
         if file_violations:

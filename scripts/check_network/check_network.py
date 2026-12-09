@@ -10,11 +10,11 @@ Validates evaluated frablab network configuration JSON (from network-schema.nix)
 
 import argparse
 import ipaddress
-from itertools import combinations
 import json
-from pathlib import Path
 import re
 import sys
+from itertools import combinations
+from pathlib import Path
 
 _DNS_LABEL_PART = r"[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
 DNS_LABEL_RE = re.compile(rf"^{_DNS_LABEL_PART}\Z")
@@ -135,12 +135,13 @@ def _check_dhcp(
         )
         return None
 
-    bounds_ok = v4_net is not None and all(
-        [
+    bounds_ok = False
+    if v4_net is not None:
+        checked = [
             _check_ip_in_network(ip, v4_net, f"Subnet '{sname}': DHCP {bound}", errors)
             for bound, ip in (("start", start_ip), ("end", end_ip))
         ]
-    )
+        bounds_ok = all(checked)
     if start_ip > end_ip:
         errors.append(
             f"Subnet '{sname}': DHCP start ({start_ip}) must be <= end ({end_ip})"
