@@ -5,7 +5,8 @@
       nix = {
         gc = {
           automatic = true;
-          dates = "weekly";
+          dates = "daily";
+          randomizedDelaySec = "30m";
           options = "--delete-older-than 7d";
         };
 

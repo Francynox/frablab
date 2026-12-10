@@ -25,7 +25,7 @@
 
         swapSize = lib.mkOption {
           type = lib.types.nullOr lib.types.int;
-          default = 4096;
+          default = 2048;
           description = "Size of swap file on /nix in MB, or null to disable swap";
         };
 
@@ -60,6 +60,8 @@
             timeout = lib.mkDefault 8;
           };
         };
+
+        zramSwap.enable = true;
 
         swapDevices = lib.mkIf (cfg.swapSize != null) [
           {
