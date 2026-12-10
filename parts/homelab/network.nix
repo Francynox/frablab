@@ -76,6 +76,7 @@
 
           systemd.network.networks."10-default" = {
             matchConfig.Name = interfaceName;
+            domains = config.networking.search;
             networkConfig = {
               Address =
                 if hostData != null && hostData.address6 != null then
