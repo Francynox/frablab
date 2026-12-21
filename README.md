@@ -31,7 +31,7 @@ Deploy directly from this repository:
 just deploy nixos-dev
 
 # Deploy to the 'mimir' host at a specific IP
-just deploy mimir 10.0.80.249
+just deploy mimir 10.0.80.11
 ```
 
 ### Build Artifacts
@@ -79,5 +79,5 @@ just gc
 just repair
 
 # Verify and repair remote Nix store
-just repair 10.0.80.249
+just repair 10.0.80.11
 ```

@@ -339,6 +339,22 @@ def validate_network(data: dict) -> list[str]:
         _check_dns_label(
             gw_name, "gateway", sname, domain, f"Subnet '{sname}', Gateway", errors
         )
+        if (gw_ll := gw.get("ipv6LinkLocal")) is not None:
+            try:
+                ll_ip = ipaddress.IPv6Address(gw_ll)
+            except ValueError as e:
+                errors.append(
+                    f"Subnet '{sname}', Gateway: invalid IPv6 link-local '{gw_ll}' ({e})"
+                )
+            else:
+                if ll_ip.scope_id is not None:
+                    errors.append(
+                        f"Subnet '{sname}', Gateway: ipv6LinkLocal '{gw_ll}' must not include a zone ID"
+                    )
+                elif not ll_ip.is_link_local:
+                    errors.append(
+                        f"Subnet '{sname}', Gateway: ipv6LinkLocal '{gw_ll}' must be in fe80::/10"
+                    )
 
         hosts = subnet.get("hosts", {})
         seen_hosts: dict[str, str] = {}

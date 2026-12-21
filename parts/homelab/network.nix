@@ -89,10 +89,19 @@
                 else
                   [ ];
               Gateway =
-                if subnet != null && subnet.gateway.ipv6 != null then
+                let
+                  gw6 =
+                    if subnet == null then
+                      null
+                    else if subnet.gateway.ipv6LinkLocal != null then
+                      subnet.gateway.ipv6LinkLocal
+                    else
+                      subnet.gateway.ipv6;
+                in
+                if subnet != null && gw6 != null then
                   [
                     subnet.gateway.ipv4
-                    subnet.gateway.ipv6
+                    gw6
                   ]
                 else if subnet != null then
                   subnet.gateway.ipv4

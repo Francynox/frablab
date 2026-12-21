@@ -3,77 +3,85 @@ let
   networkDomain = config.frablab.network.domain;
   networkDns = config.frablab.network.dns;
 
-  baseHostSubmodule =
+  baseHostModule =
     subnetName: subnet: defaultHostName: isReadOnly:
-    lib.types.submodule (
-      { name, config, ... }:
-      {
-        options = {
-          name = lib.mkOption {
-            type = lib.types.str;
-            default = defaultHostName name;
-            readOnly = isReadOnly;
-            description = "DNS hostname for the host.";
-          };
-
-          ipv4 = lib.mkOption {
-            type = lib.types.str;
-            description = "IPv4 address of the host.";
-          };
-
-          ipv6 = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            description = "Optional IPv6 address of the host.";
-          };
-
-          address = lib.mkOption {
-            type = lib.types.str;
-            default = "${config.ipv4}/${toString subnet.mask}";
-            readOnly = true;
-            description = "IPv4 address in CIDR notation for systemd.network.";
-          };
-
-          address6 = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default =
-              if config.ipv6 != null && subnet.mask6 != null then
-                "${config.ipv6}/${toString subnet.mask6}"
-              else
-                null;
-            readOnly = true;
-            description = "IPv6 address in CIDR notation for systemd.network.";
-          };
-
-          mac = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            description = "Optional MAC / hardware address for DHCP static reservation.";
-          };
-
-          aliases = lib.mkOption {
-            type = lib.types.coercedTo lib.types.str lib.singleton (lib.types.listOf lib.types.str);
-            default = [ ];
-            description = "List of alias domain names (CNAMEs) pointing to this host.";
-          };
-
-          fqdn = lib.mkOption {
-            type = lib.types.str;
-            default = "${config.name}.${subnetName}.${networkDomain}";
-            readOnly = true;
-            description = "Fully qualified domain name for the host.";
-          };
+    { name, config, ... }:
+    {
+      options = {
+        name = lib.mkOption {
+          type = lib.types.str;
+          default = defaultHostName name;
+          readOnly = isReadOnly;
+          description = "DNS hostname for the host.";
         };
-      }
-    );
 
-  hostSubmodule = subnetName: subnet: baseHostSubmodule subnetName subnet (n: n) true;
+        ipv4 = lib.mkOption {
+          type = lib.types.str;
+          description = "IPv4 address of the host.";
+        };
+
+        ipv6 = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Optional IPv6 address of the host.";
+        };
+
+        address = lib.mkOption {
+          type = lib.types.str;
+          default = "${config.ipv4}/${toString subnet.mask}";
+          readOnly = true;
+          description = "IPv4 address in CIDR notation for systemd.network.";
+        };
+
+        address6 = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default =
+            if config.ipv6 != null && subnet.mask6 != null then
+              "${config.ipv6}/${toString subnet.mask6}"
+            else
+              null;
+          readOnly = true;
+          description = "IPv6 address in CIDR notation for systemd.network.";
+        };
+
+        mac = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Optional MAC / hardware address for DHCP static reservation.";
+        };
+
+        aliases = lib.mkOption {
+          type = lib.types.coercedTo lib.types.str lib.singleton (lib.types.listOf lib.types.str);
+          default = [ ];
+          description = "List of alias domain names (CNAMEs) pointing to this host.";
+        };
+
+        fqdn = lib.mkOption {
+          type = lib.types.str;
+          default = "${config.name}.${subnetName}.${networkDomain}";
+          readOnly = true;
+          description = "Fully qualified domain name for the host.";
+        };
+      };
+    };
+
+  hostSubmodule =
+    subnetName: subnet: lib.types.submodule (baseHostModule subnetName subnet (n: n) true);
 
   hostType =
     subnetName: subnet:
     lib.types.coercedTo lib.types.str (addr: { ipv4 = addr; }) (hostSubmodule subnetName subnet);
 
-  gatewaySubmodule = subnetName: subnet: baseHostSubmodule subnetName subnet (_: "gateway") false;
+  gatewaySubmodule =
+    subnetName: subnet:
+    lib.types.submodule {
+      imports = [ (baseHostModule subnetName subnet (_: "gateway") false) ];
+      options.ipv6LinkLocal = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Optional link-local IPv6 address (fe80::/10) for default routing (not published in DNS).";
+      };
+    };
 
   gatewayType =
     subnetName: subnet:

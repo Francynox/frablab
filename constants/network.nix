@@ -3,119 +3,207 @@
   dhcpDomain = "dhcp.home.arpa";
   ns = "mimir.service.home.arpa.";
   adminEmail = "admin@home.arpa";
-  dns = [ "10.0.80.250" ];
+  dns = {
+    ipv4 = [ "10.0.80.10" ];
+    ipv6 = [ "fda3:92e6:15c2:80::10" ];
+  };
 
   subnets = {
     main = {
-      id = 1;
+      id = 10;
       cidr = "10.0.10.0/24";
-      gateway = "10.0.10.254";
+      cidr6 = "fda3:92e6:15c2:10::/64";
+      gateway = {
+        ipv4 = "10.0.10.1";
+        ipv6LinkLocal = "fe80::10:1";
+      };
       dhcp = {
         start = "10.0.10.100";
-        end = "10.0.10.200";
+        end = "10.0.10.249";
       };
 
       hosts = {
-        gateway-master = "10.0.10.252";
-        gateway-slave = "10.0.10.253";
+        gateway-master = {
+          ipv4 = "10.0.10.2";
+          ipv6 = "fda3:92e6:15c2:10::2";
+        };
+        gateway-slave = {
+          ipv4 = "10.0.10.3";
+          ipv6 = "fda3:92e6:15c2:10::3";
+        };
       };
     };
 
     iot = {
-      id = 2;
+      id = 20;
       cidr = "10.0.20.0/24";
-      gateway = "10.0.20.254";
+      cidr6 = "fda3:92e6:15c2:20::/64";
+      gateway = {
+        ipv4 = "10.0.20.1";
+        ipv6LinkLocal = "fe80::20:1";
+      };
       dhcp = {
         start = "10.0.20.100";
-        end = "10.0.20.200";
+        end = "10.0.20.249";
       };
 
       hosts = {
-        gateway-master = "10.0.20.252";
-        gateway-slave = "10.0.20.253";
+        gateway-master = {
+          ipv4 = "10.0.20.2";
+          ipv6 = "fda3:92e6:15c2:20::2";
+        };
+        gateway-slave = {
+          ipv4 = "10.0.20.3";
+          ipv6 = "fda3:92e6:15c2:20::3";
+        };
       };
     };
 
     guest = {
-      id = 3;
+      id = 30;
       cidr = "10.0.30.0/24";
-      gateway = "10.0.30.254";
+      cidr6 = "fda3:92e6:15c2:30::/64";
+      gateway = {
+        ipv4 = "10.0.30.1";
+        ipv6LinkLocal = "fe80::30:1";
+      };
       dhcp = {
         start = "10.0.30.100";
-        end = "10.0.30.200";
+        end = "10.0.30.249";
         validLifetime = 3600;
       };
 
       hosts = {
-        gateway-master = "10.0.30.252";
-        gateway-slave = "10.0.30.253";
+        gateway-master = {
+          ipv4 = "10.0.30.2";
+          ipv6 = "fda3:92e6:15c2:30::2";
+        };
+        gateway-slave = {
+          ipv4 = "10.0.30.3";
+          ipv6 = "fda3:92e6:15c2:30::3";
+        };
       };
     };
 
     dmz = {
-      id = 4;
+      id = 70;
       cidr = "10.0.70.0/24";
-      gateway = "10.0.70.254";
+      cidr6 = "fda3:92e6:15c2:70::/64";
+      gateway = {
+        ipv4 = "10.0.70.1";
+        ipv6LinkLocal = "fe80::70:1";
+      };
       dhcp = {
         start = "10.0.70.100";
-        end = "10.0.70.200";
+        end = "10.0.70.249";
       };
 
       hosts = {
-        gateway-master = "10.0.70.252";
-        gateway-slave = "10.0.70.253";
+        gateway-master = {
+          ipv4 = "10.0.70.2";
+          ipv6 = "fda3:92e6:15c2:70::2";
+        };
+        gateway-slave = {
+          ipv4 = "10.0.70.3";
+          ipv6 = "fda3:92e6:15c2:70::3";
+        };
       };
     };
 
     service = {
-      id = 5;
+      id = 80;
       cidr = "10.0.80.0/24";
-      gateway = "10.0.80.254";
+      cidr6 = "fda3:92e6:15c2:80::/64";
+      gateway = {
+        ipv4 = "10.0.80.1";
+        ipv6LinkLocal = "fe80::80:1";
+      };
       dhcp = {
         start = "10.0.80.100";
-        end = "10.0.80.200";
+        end = "10.0.80.249";
       };
 
       hosts = {
-        gateway-master = "10.0.80.252";
-        gateway-slave = "10.0.80.253";
-        bifrost = "10.0.80.250";
-        mimir = "10.0.80.249";
-        sparkyfitness = "10.0.80.240";
+        gateway-master = {
+          ipv4 = "10.0.80.2";
+          ipv6 = "fda3:92e6:15c2:80::2";
+        };
+        gateway-slave = {
+          ipv4 = "10.0.80.3";
+          ipv6 = "fda3:92e6:15c2:80::3";
+        };
+        bifrost = {
+          ipv4 = "10.0.80.10";
+          ipv6 = "fda3:92e6:15c2:80::10";
+        };
+        mimir = {
+          ipv4 = "10.0.80.11";
+          ipv6 = "fda3:92e6:15c2:80::11";
+        };
+        sparkyfitness = {
+          ipv4 = "10.0.80.50";
+          ipv6 = "fda3:92e6:15c2:80::50";
+        };
       };
     };
 
     mgmt = {
-      id = 6;
+      id = 90;
       cidr = "10.0.90.0/24";
-      gateway = "10.0.90.254";
+      cidr6 = "fda3:92e6:15c2:90::/64";
+      gateway = {
+        ipv4 = "10.0.90.1";
+        ipv6LinkLocal = "fe80::90:1";
+      };
       dhcp = {
         start = "10.0.90.100";
-        end = "10.0.90.200";
+        end = "10.0.90.249";
       };
 
       hosts = {
-        gateway-master = "10.0.90.252";
-        gateway-slave = "10.0.90.253";
-        nixos-dev = "10.0.90.10";
-        zyxel-studio = "10.0.90.2";
-        zyxel-sala = "10.0.90.3";
-        mikrotik-switch = "10.0.90.4";
-        proxmox = "10.0.90.5";
+        gateway-master = {
+          ipv4 = "10.0.90.2";
+          ipv6 = "fda3:92e6:15c2:90::2";
+        };
+        gateway-slave = {
+          ipv4 = "10.0.90.3";
+          ipv6 = "fda3:92e6:15c2:90::3";
+        };
+        mikrotik-switch = {
+          ipv4 = "10.0.90.10";
+          ipv6 = "fda3:92e6:15c2:90::10";
+        };
+        zyxel-studio = {
+          ipv4 = "10.0.90.11";
+          ipv6 = "fda3:92e6:15c2:90::11";
+        };
+        zyxel-sala = {
+          ipv4 = "10.0.90.12";
+          ipv6 = "fda3:92e6:15c2:90::12";
+        };
+        proxmox = {
+          ipv4 = "10.0.90.20";
+          ipv6 = "fda3:92e6:15c2:90::20";
+        };
+        nixos-dev = {
+          ipv4 = "10.0.90.40";
+          ipv6 = "fda3:92e6:15c2:90::40";
+        };
       };
     };
 
     pppoe = {
-      id = 7;
-      cidr = "10.0.100.248/29";
+      id = 100;
+      cidr = "10.0.100.0/29";
       gateway = {
-        ipv4 = "10.0.100.249";
+        ipv4 = "10.0.100.6";
+        ipv6LinkLocal = "fe80::100";
         name = "pppoe";
       };
 
       hosts = {
-        gateway-master = "10.0.100.252";
-        gateway-slave = "10.0.100.253";
+        gateway-master = "10.0.100.2";
+        gateway-slave = "10.0.100.3";
       };
     };
   };

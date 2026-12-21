@@ -571,6 +571,23 @@ class TestCheckNetwork(unittest.TestCase):
         errors = validate_network(net)
         self.assertTrue(any("invalid subdomain key" in e for e in errors))
 
+    def test_gateway_ipv6_link_local_validation(self):
+        net = self.get_base_valid_network()
+        net["subnets"]["main"]["gateway"]["ipv6LinkLocal"] = "fe80::10:1"
+        self.assertEqual(validate_network(net), [])
+
+        net["subnets"]["main"]["gateway"]["ipv6LinkLocal"] = "fd00::1"
+        errors = validate_network(net)
+        self.assertTrue(any("must be in fe80::/10" in e for e in errors))
+
+        net["subnets"]["main"]["gateway"]["ipv6LinkLocal"] = "fe80::10:1%eth0"
+        errors = validate_network(net)
+        self.assertTrue(any("must not include a zone ID" in e for e in errors))
+
+        net["subnets"]["main"]["gateway"]["ipv6LinkLocal"] = "not-an-ip"
+        errors = validate_network(net)
+        self.assertTrue(any("invalid IPv6 link-local" in e for e in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

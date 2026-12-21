@@ -23,7 +23,10 @@ let
         id = 1;
         cidr = "192.168.1.0/24";
         cidr6 = "fd00:42:1::/64";
-        gateway = "192.168.1.254";
+        gateway = {
+          ipv4 = "192.168.1.254";
+          ipv6LinkLocal = "fe80::1";
+        };
         dhcp = {
           start = "192.168.1.100";
           end = "192.168.1.200";
@@ -142,6 +145,10 @@ let
     testGatewayIpv4 = {
       expr = validResult.subnets.main.gateway.ipv4;
       expected = "192.168.1.254";
+    };
+    testGatewayIpv6LinkLocal = {
+      expr = validResult.subnets.main.gateway.ipv6LinkLocal;
+      expected = "fe80::1";
     };
     testGatewayName = {
       expr = validResult.subnets.main.gateway.name;
